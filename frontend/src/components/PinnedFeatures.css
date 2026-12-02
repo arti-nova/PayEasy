@@ -1,0 +1,138 @@
+/* Scroll-pinned Features section (uses the colour variables from App.css) */
+
+/* Height = (number of steps + 1) x 100vh. Three steps -> 400vh.
+   The extra 100vh is the pinned panel itself; each step gets 100vh of scrolling. */
+.pf { position: relative; height: 400vh; }
+
+.pf-pin {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 96px 24px 32px; /* top padding clears the fixed navbar */
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px;
+  align-items: center;
+}
+@media (min-width: 1024px) { .pf-pin { padding-left: 64px; padding-right: 64px; } }
+
+/* ---------- left: heading + step list ---------- */
+.pf-left { display: flex; flex-direction: column; gap: 20px; }
+.pf-head h2 { margin: 14px 0 0; font-size: clamp(1.25rem, 1.8vw, 1.6rem); font-weight: 500; letter-spacing: -0.01em; color: var(--muted); }
+
+.pf-list { display: flex; flex-direction: column; }
+
+.pf-item {
+  position: relative;
+  width: 100%;
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  align-items: baseline;
+  column-gap: 12px;
+  padding: 22px 0;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  opacity: 0.4;
+  transition: opacity 0.5s ease, color 0.5s ease;
+}
+.pf-item:hover { opacity: 0.8; }
+.pf-item.active { opacity: 1; color: var(--sky); }
+
+.pf-num { font-size: 14px; }
+.pf-title { font-size: clamp(2rem, 4.2vw, 3.6rem); font-weight: 500; letter-spacing: -0.04em; line-height: 1.1; }
+
+/* description opens smoothly under the active title */
+.pf-desc { grid-column: 2; display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.6s ease; }
+.pf-item.active .pf-desc { grid-template-rows: 1fr; }
+.pf-desc p { overflow: hidden; margin: 0; max-width: 460px; color: var(--muted); font-size: 16px; line-height: 1.6; }
+.pf-item.active .pf-desc p { padding-top: 12px; }
+
+/* line under each item that draws itself when the item becomes active */
+.pf-line { position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--border); }
+.pf-line::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--sky);
+  box-shadow: 0 0 10px var(--sky);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.8s ease;
+}
+.pf-item.active .pf-line::after { transform: scaleX(1); }
+
+/* ---------- right: the tilting panel with sliding slides ---------- */
+.pf-stage { height: min(68vh, 560px); }
+
+.pf-slides {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background:
+    linear-gradient(160deg, rgba(81, 118, 228, 0.18), rgba(14, 22, 47, 0.2) 60%),
+    var(--surface);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45), 0 0 60px rgba(78, 180, 231, 0.08);
+  will-change: transform;
+}
+
+/* slides move vertically: the active one at 0, the others above or below */
+.pf-slide {
+  position: absolute;
+  inset: 0;
+  padding: 28px;
+  transform: translateY(100%);
+  transition: transform 0.9s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.pf-slide.is-active { transform: translateY(0); }
+.pf-slide.is-prev { transform: translateY(-100%); }
+.pf-slide.is-next { transform: translateY(100%); }
+
+/* content eases from slightly zoomed in to normal as its slide arrives */
+.pf-slide-inner { display: flex; flex-direction: column; gap: 22px; height: 100%; transform: scale(1.08); transition: transform 1.2s ease; }
+.pf-slide.is-active .pf-slide-inner { transform: scale(1); }
+
+.pf-slide-head { display: flex; align-items: center; gap: 14px; }
+.pf-slide-icon { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 12px; background: var(--primary); color: var(--text); box-shadow: 0 10px 24px rgba(81, 118, 228, 0.4); }
+.pf-slide-head h3 { margin: 0; font-size: 20px; font-weight: 600; }
+.pf-slide-head p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+
+.pf-rows { display: flex; flex-direction: column; gap: 12px; }
+.pf-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: rgba(14, 22, 47, 0.55);
+}
+.pf-row-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.pf-row-main strong { font-size: 14px; }
+.pf-row-main span { color: var(--muted); font-size: 12px; }
+.pf-row-side { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.pf-row-side strong { font-size: 15px; }
+
+.pf-bar { height: 8px; margin-top: 6px; border-radius: 999px; background: var(--track); overflow: hidden; }
+.pf-bar div { height: 100%; border-radius: 999px; background: var(--royal); }
+
+/* scroll progress along the bottom edge of the panel */
+.pf-progress { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--sky); transform-origin: left; box-shadow: 0 0 12px var(--sky); }
+
+/* ---------- small screens: panel goes under the list ---------- */
+@media (max-width: 900px) {
+  .pf-pin { grid-template-columns: 1fr; gap: 16px; padding: 84px 20px 20px; align-content: start; }
+  .pf-title { font-size: 2rem; }
+  .pf-item { grid-template-columns: 40px 1fr; padding: 14px 0; }
+  .pf-desc p { font-size: 14px; }
+  .pf-stage { height: 38vh; }
+  .pf-slide { padding: 16px; }
+  .pf-row { padding: 12px; }
+}

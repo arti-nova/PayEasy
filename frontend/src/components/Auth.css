@@ -1,0 +1,201 @@
+/* Login + Signup pages (uses the colour variables from App.css) */
+
+.auth-page {
+  display: flex;
+  min-height: 100vh;
+  width: 100%;
+  background: var(--bg);
+}
+
+/* ---------- Left hero panel ---------- */
+.auth-hero {
+  position: relative;
+  flex: 1 1 50%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 40px;
+  overflow: hidden;
+  background:
+    radial-gradient(60% 50% at 20% 100%, rgba(78, 180, 231, 0.55), transparent 70%),
+    radial-gradient(50% 45% at 90% 10%, rgba(81, 118, 228, 0.5), transparent 70%),
+    radial-gradient(40% 40% at 10% 25%, rgba(44, 155, 213, 0.3), transparent 70%),
+    var(--bg);
+}
+
+.auth-hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.auth-hero-bottom { padding-bottom: 40px; }
+.auth-hero-bottom h2 {
+  margin: 0 0 16px;
+  font-size: clamp(34px, 4.2vw, 56px);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.auth-hero-bottom p {
+  margin: 0;
+  max-width: 440px;
+  font-size: 17px;
+  color: var(--muted);
+}
+
+.auth-brand { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 600; }
+.auth-brand img { width: 32px; height: 32px; border-radius: 8px; object-fit: cover; }
+
+.auth-back {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.auth-back:hover { color: var(--sky); }
+
+/* ---------- Right form panel ---------- */
+.auth-panel {
+  flex: 1 1 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 24px;
+}
+
+.auth-form { width: 100%; max-width: 440px; }
+
+.auth-form h1 { margin: 0; font-size: 26px; font-weight: 600; letter-spacing: -0.01em; }
+.auth-sub { margin: 6px 0 24px; color: var(--muted); font-size: 14px; }
+
+/* staggered entrance */
+.auth-form > * { animation: auth-rise 0.45s ease both; }
+.auth-form > *:nth-child(1) { animation-delay: 0.05s; }
+.auth-form > *:nth-child(2) { animation-delay: 0.10s; }
+.auth-form > *:nth-child(3) { animation-delay: 0.15s; }
+.auth-form > *:nth-child(4) { animation-delay: 0.20s; }
+.auth-form > *:nth-child(5) { animation-delay: 0.25s; }
+.auth-form > *:nth-child(6) { animation-delay: 0.30s; }
+.auth-form > *:nth-child(7) { animation-delay: 0.35s; }
+.auth-form > *:nth-child(8) { animation-delay: 0.40s; }
+.auth-form > *:nth-child(9)  { animation-delay: 0.45s; }
+.auth-form > *:nth-child(10) { animation-delay: 0.50s; }
+.auth-form > *:nth-child(11) { animation-delay: 0.55s; }
+
+@keyframes auth-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.auth-error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--red-bg);
+  color: var(--red);
+  font-size: 13px;
+}
+
+.auth-form label { display: block; margin-bottom: 14px; font-size: 13px; font-weight: 500; color: var(--muted); }
+
+.auth-field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+  padding: 0 14px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--muted);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
+}
+.auth-field:focus-within {
+  border-color: var(--sky);
+  box-shadow: 0 0 0 3px rgba(78, 180, 231, 0.18);
+  color: var(--sky);
+}
+
+/* higher specificity so these beat the global input rules in App.css */
+.auth-form .auth-field input {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+  margin: 0;
+  padding: 13px 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text);
+}
+.auth-form .auth-field input:focus { border: none; box-shadow: none; }
+
+.auth-eye { display: grid; place-items: center; padding: 4px; background: transparent; border: none; color: var(--muted); cursor: pointer; }
+.auth-eye:hover { color: var(--sky); }
+
+.auth-submit {
+  width: 100%;
+  margin-top: 8px;
+  padding: 13px;
+  border: none;
+  border-radius: 8px;
+  background: var(--primary);
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+.auth-submit:hover:not(:disabled) { background: var(--primary-dark); }
+.auth-submit:active:not(:disabled) { transform: scale(0.98); }
+.auth-submit:disabled { opacity: 0.7; cursor: not-allowed; }
+
+.auth-switch { margin: 22px 0 0; text-align: center; font-size: 14px; color: var(--muted); }
+.auth-switch button { padding: 0; background: transparent; border: none; color: var(--sky); font-size: inherit; font-weight: 600; cursor: pointer; }
+.auth-switch button:hover { text-decoration: underline; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 900px) {
+  .auth-page { flex-direction: column; }
+  .auth-hero { flex: none; min-height: 34vh; padding: 28px 24px; }
+  .auth-hero-bottom { padding-bottom: 8px; }
+  .auth-hero-bottom h2 { font-size: 30px; margin-bottom: 0; }
+  .auth-hero-bottom p { display: none; }
+  .auth-panel { padding: 32px 20px 48px; }
+}
+/* ---------- Social buttons ---------- */
+.auth-social { margin-bottom: 20px; }
+.auth-social p { margin: 0 0 12px; text-align: center; font-size: 13px; font-weight: 500; color: var(--muted); }
+
+.auth-social-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.auth-social-grid button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 8px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.auth-social-grid button:hover { border-color: var(--sky); }
+
+.auth-divider { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; color: var(--muted); font-size: 13px; }
+.auth-divider::before,
+.auth-divider::after { content: ""; flex: 1; border-top: 1px solid var(--border); }

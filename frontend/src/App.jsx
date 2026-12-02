@@ -13,10 +13,16 @@ import {
   Menu,
   ArrowRight,
   CheckCircle2,
+  LogOut,
 } from "lucide-react";
 import logo from "./assets/logo.gif";
 import { api } from "./api";
 import { money } from "./format";
+import { getSession, logout } from "./auth";
+import ScrollLogo3D from "./components/ScrollLogo3D";
+import Landing from "./components/Landing";
+import Login from "./components/Login";
+import Signup from "./components/Signup";
 
 import NewInvoice from "./components/NewInvoice";
 import InvoiceTable from "./components/InvoiceTable";
@@ -24,7 +30,6 @@ import Overdue from "./components/Overdue";
 import Forecast from "./components/Forecast";
 
 import "./App.css";
-import "./theme.css";
 
 const NAV_ITEMS = [
   { name: "Dashboard", icon: LayoutDashboard },
@@ -32,6 +37,8 @@ const NAV_ITEMS = [
   { name: "Overdue", icon: Clock },
   { name: "Forecast", icon: ChartNoAxesCombined },
 ];
+
+const ALL_LINKS = [...NAV_ITEMS, { name: "Settings", icon: Settings }];
 
 const PROFILE_KEY = "payeasy_profile";
 const DEFAULT_PROFILE = { name: "Arti", username: "arti" };
@@ -45,13 +52,15 @@ function loadProfile() {
 }
 
 export default function App() {
+  const [user, setUser] = useState(getSession); // logged-in user, or null
+  const [view, setView] = useState("landing"); // "landing" | "login" | "signup" (only used when logged out)
   const [tab, setTab] = useState("Dashboard");
   const [invoices, setInvoices] = useState([]);
   const [overdue, setOverdue] = useState([]);
   const [forecast, setForecast] = useState(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [profile, setProfile] = useState(loadProfile);
 
   const reload = useCallback(async () => {
@@ -72,11 +81,13 @@ export default function App() {
     }
   }, []);
 
+  // Only load and refresh dashboard data once someone is logged in
   useEffect(() => {
+    if (!user) return;
     reload();
     const timer = setInterval(reload, 10000);
     return () => clearInterval(timer);
-  }, [reload]);
+  }, [reload, user]);
 
   const updateProfile = (field, value) => {
     const clean = field === "username" ? value.replace(/[^a-zA-Z0-9_.-]/g, "").toLowerCase() : value;
@@ -87,6 +98,27 @@ export default function App() {
     } catch {
       /* storage unavailable, keep the value in memory only */
     }
+  };
+
+  // Called by Login and Signup when they succeed
+  const handleAuth = (account) => {
+    const next = { name: account.name, username: account.username };
+    setProfile(next);
+    try {
+      localStorage.setItem(PROFILE_KEY, JSON.stringify(next));
+    } catch {
+      /* storage unavailable, keep the value in memory only */
+    }
+    setUser(account);
+    setTab("Dashboard");
+  };
+
+  const handleLogout = () => {
+    logout();
+    setUser(null);
+    setView("landing");
+    setMenuOpen(false);
+    setTab("Dashboard");
   };
 
   const cur = Object.keys(forecast?.totals || {})[0] || "USD";
@@ -114,7 +146,7 @@ export default function App() {
 
   const go = (name) => {
     setTab(name);
-    setSidebarOpen(false);
+    setMenuOpen(false);
   };
 
   const getStatus = (invoice) => {
@@ -127,359 +159,373 @@ export default function App() {
 
   const statusClass = (status) => status.toLowerCase().replaceAll("_", "-");
 
+  // ---------- Logged out: landing page, login, signup ----------
+  // All hooks are above this line.
+  if (!user) {
+    if (view === "login") {
+      return (
+        <Login
+          onSuccess={handleAuth}
+          onSwitch={() => setView("signup")}
+          onBack={() => setView("landing")}
+        />
+      );
+    }
+    if (view === "signup") {
+      return (
+        <Signup
+          onSuccess={handleAuth}
+          onSwitch={() => setView("login")}
+          onBack={() => setView("landing")}
+        />
+      );
+    }
+    return <Landing onLogin={() => setView("login")} onSignup={() => setView("signup")} />;
+  }
+
+  // ---------- Logged in: the dashboard ----------
   return (
-    <div className="app-shell">
-      {sidebarOpen && <div className="sidebar-overlay" onClick={() => setSidebarOpen(false)} />}
+    <>
+      <div className="app-shell">
+        <main className="main-content">
+          <header className="top-bar">
+            <div className="top-brand" onClick={() => go("Dashboard")} aria-label="PayEasy, go to dashboard">
+              <img src={logo} alt="" />
+              <span>PayEasy</span>
+            </div>
 
-      <aside className={`sidebar ${sidebarOpen ? "sidebar-open" : ""}`}>
-        <div className="profile-card">
-          <div className="avatar">{initial}</div>
-          <div className="profile-text">
-            <strong>{profile.name || "Add your name"}</strong>
-            <span>@{profile.username || "username"}</span>
-          </div>
-        </div>
+            <nav className={`top-nav ${menuOpen ? "open" : ""}`}>
+              {ALL_LINKS.map(({ name, icon: Icon }) => (
+                <button
+                  key={name}
+                  className={`top-link ${tab === name ? "active" : ""}`}
+                  onClick={() => go(name)}
+                >
+                  <Icon size={16} />
+                  <span>{name}</span>
+                  {name === "Overdue" && overdue.length > 0 && (
+                    <span className="nav-count">{overdue.length}</span>
+                  )}
+                </button>
+              ))}
+            </nav>
 
-        <p className="sidebar-label">Workspace</p>
-        <nav className="sidebar-nav">
-          {NAV_ITEMS.map(({ name, icon: Icon }) => (
-            <button
-              key={name}
-              className={`nav-item ${tab === name ? "active" : ""}`}
-              onClick={() => go(name)}
-            >
-              <Icon size={18} />
-              <span>{name}</span>
-              {name === "Overdue" && overdue.length > 0 && (
-                <span className="nav-count">{overdue.length}</span>
-              )}
-            </button>
-          ))}
-        </nav>
+            <div className="top-right">
+              <button className="top-user" onClick={() => go("Settings")} aria-label="Open settings">
+                <span className="avatar">{initial}</span>
+                <span>{profile.name || "Profile"}</span>
+              </button>
+              <button className="logout-btn" onClick={handleLogout} aria-label="Log out">
+                <LogOut size={16} />
+                <span>Log out</span>
+              </button>
+              <button className="mobile-menu" onClick={() => setMenuOpen((o) => !o)} aria-label="Toggle menu">
+                <Menu size={22} />
+              </button>
+            </div>
+          </header>
 
-        <div className="sidebar-bottom">
-          <button
-            className={`nav-item ${tab === "Settings" ? "active" : ""}`}
-            onClick={() => go("Settings")}
-          >
-            <Settings size={18} />
-            <span>Settings</span>
-          </button>
-        </div>
-      </aside>
+          {error && (
+            <div className="error-banner">
+              <CircleAlert size={18} />
+              Can't reach the server: {error}
+            </div>
+          )}
 
-      <main className="main-content">
-        <header className="top-bar">
-          <button className="mobile-menu" onClick={() => setSidebarOpen(true)} aria-label="Open menu">
-            <Menu size={22} />
-          </button>
-          <div className="top-brand">
-            <img src={logo} alt="" />
-            <span>PayEasy</span>
-          </div>
-        </header>
-
-        {error && (
-          <div className="error-banner">
-            <CircleAlert size={18} />
-            Can't reach the server: {error}
-          </div>
-        )}
-
-        {loading && !forecast ? (
-          <div className="loading-state">
-            <div className="loader" />
-            <p>Loading your dashboard</p>
-          </div>
-        ) : (
-          <>
-            {tab === "Dashboard" && (
-              <div className="page-content">
-                <div className="welcome-section">
-                  <div>
-                    <h1>Welcome back, {firstName}</h1>
-                    <p>Here is where your invoices stand today.</p>
-                  </div>
-                  <button className="primary-button" onClick={() => go("Invoices")}>
-                    <Plus size={16} />
-                    New invoice
-                  </button>
-                </div>
-
-                <section className="stats-grid">
-                  <div className="stat-card">
-                    <div className="stat-card-top">
-                      <div className="stat-icon">
-                        <Wallet size={20} />
-                      </div>
-                      <span className="stat-label">Collected</span>
+          {loading && !forecast ? (
+            <div className="loading-state">
+              <div className="loader" />
+              <p>Loading your dashboard</p>
+            </div>
+          ) : (
+            <>
+              {tab === "Dashboard" && (
+                <div className="page-content">
+                  <div className="welcome-section">
+                    <div>
+                      <h1>Welcome back, {firstName}</h1>
+                      <p>Here is where your invoices stand today.</p>
                     </div>
-                    <h2>{money(collected, cur)}</h2>
-                    <div className="stat-footer">Payments received</div>
+                    <button className="primary-button" onClick={() => go("Invoices")}>
+                      <Plus size={16} />
+                      New invoice
+                    </button>
                   </div>
 
-                  <div className="stat-card">
-                    <div className="stat-card-top">
-                      <div className="stat-icon">
-                        <FileText size={20} />
-                      </div>
-                      <span className="stat-label">Outstanding</span>
-                    </div>
-                    <h2>{money(outstanding, cur)}</h2>
-                    <div className="stat-footer">Awaiting payment</div>
-                  </div>
-
-                  <div className="stat-card">
-                    <div className="stat-card-top">
-                      <div className="stat-icon red">
-                        <CircleAlert size={20} />
-                      </div>
-                      <span className="stat-label">At risk</span>
-                    </div>
-                    <h2>{money(atRisk, cur)}</h2>
-                    <div className="stat-footer negative">Likely to be paid late</div>
-                  </div>
-
-                  <div className="stat-card">
-                    <div className="stat-card-top">
-                      <div className="stat-icon">
-                        <CheckCircle2 size={20} />
-                      </div>
-                      <span className="stat-label">Invoices</span>
-                    </div>
-                    <h2>{invoices.length}</h2>
-                    <div className="stat-footer">{paidInvoices} paid</div>
-                  </div>
-                </section>
-
-                <section className="dashboard-grid">
-                  <div className="panel cash-flow-panel">
-                    <div className="panel-header">
-                      <div>
-                        <h2>Expected cash in</h2>
-                        <p>Open invoices, grouped by predicted payment date</p>
-                      </div>
-                    </div>
-                    <div className="flow-list">
-                      {flow.map(([label, value]) => (
-                        <div className="flow-row" key={label}>
-                          <span>{label}</span>
-                          <div className="flow-track">
-                            <div
-                              className="flow-fill"
-                              style={{ width: `${((value || 0) / flowMax) * 100}%` }}
-                            />
-                          </div>
-                          <strong>{money(value, cur)}</strong>
+                  <section className="stats-grid">
+                    <div className="stat-card">
+                      <div className="stat-card-top">
+                        <div className="stat-icon">
+                          <Wallet size={20} />
                         </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="panel recent-panel">
-                    <div className="panel-header">
-                      <div>
-                        <h2>Recent invoices</h2>
-                        <p>Your latest billing activity</p>
+                        <span className="stat-label">Collected</span>
                       </div>
-                      <button className="text-button" onClick={() => go("Invoices")}>
-                        View all <ArrowRight size={14} />
-                      </button>
+                      <h2>{money(collected, cur)}</h2>
+                      <div className="stat-footer">Payments received</div>
                     </div>
 
-                    <div className="recent-list">
-                      {recentInvoices.length === 0 ? (
-                        <div className="empty-state">
-                          <FileText size={28} />
-                          <p>No invoices yet. Create your first one.</p>
+                    <div className="stat-card">
+                      <div className="stat-card-top">
+                        <div className="stat-icon">
+                          <FileText size={20} />
                         </div>
-                      ) : (
-                        recentInvoices.map((invoice) => {
-                          const status = getStatus(invoice);
-                          return (
-                            <div className="recent-invoice" key={invoice.paypalInvoiceId}>
-                              <div className={`recent-status ${statusClass(status)}`}>
-                                {status === "PAID" ? (
-                                  <CheckCircle2 size={16} />
-                                ) : status === "OVERDUE" ? (
-                                  <CircleAlert size={16} />
-                                ) : (
-                                  <FileText size={16} />
-                                )}
-                              </div>
-                              <div className="recent-details">
-                                <strong>{invoice.invoiceNumber}</strong>
-                                <span>{invoice.clientName}</span>
-                              </div>
-                              <div className="recent-amount">
-                                <strong>{money(invoice.amount, invoice.currency)}</strong>
-                                <span className={`status-badge ${statusClass(status)}`}>{status}</span>
-                              </div>
+                        <span className="stat-label">Outstanding</span>
+                      </div>
+                      <h2>{money(outstanding, cur)}</h2>
+                      <div className="stat-footer">Awaiting payment</div>
+                    </div>
+
+                    <div className="stat-card">
+                      <div className="stat-card-top">
+                        <div className="stat-icon red">
+                          <CircleAlert size={20} />
+                        </div>
+                        <span className="stat-label">At risk</span>
+                      </div>
+                      <h2>{money(atRisk, cur)}</h2>
+                      <div className="stat-footer negative">Likely to be paid late</div>
+                    </div>
+
+                    <div className="stat-card">
+                      <div className="stat-card-top">
+                        <div className="stat-icon">
+                          <CheckCircle2 size={20} />
+                        </div>
+                        <span className="stat-label">Invoices</span>
+                      </div>
+                      <h2>{invoices.length}</h2>
+                      <div className="stat-footer">{paidInvoices} paid</div>
+                    </div>
+                  </section>
+
+                  <section className="dashboard-grid">
+                    <div className="panel cash-flow-panel">
+                      <div className="panel-header">
+                        <div>
+                          <h2>Expected cash in</h2>
+                          <p>Open invoices, grouped by predicted payment date</p>
+                        </div>
+                      </div>
+                      <div className="flow-list">
+                        {flow.map(([label, value]) => (
+                          <div className="flow-row" key={label}>
+                            <span>{label}</span>
+                            <div className="flow-track">
+                              <div
+                                className="flow-fill"
+                                style={{ width: `${((value || 0) / flowMax) * 100}%` }}
+                              />
                             </div>
-                          );
-                        })
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="panel quick-actions-panel">
-                    <div className="panel-header">
-                      <div>
-                        <h2>Quick actions</h2>
-                        <p>Common tasks</p>
+                            <strong>{money(value, cur)}</strong>
+                          </div>
+                        ))}
                       </div>
                     </div>
-                    <div className="quick-actions">
-                      <button className="quick-action primary-action" onClick={() => go("Invoices")}>
-                        <Plus size={16} />
-                        New invoice
-                      </button>
-                      <button className="quick-action" onClick={() => go("Invoices")}>
-                        <Sparkles size={16} />
-                        Draft with AI
-                      </button>
-                      <button className="quick-action" onClick={() => go("Overdue")}>
-                        <Bell size={16} />
-                        Send reminders
-                      </button>
-                      <button className="quick-action" onClick={() => go("Forecast")}>
-                        <ChartNoAxesCombined size={16} />
-                        View forecast
-                      </button>
-                    </div>
-                  </div>
-                </section>
-              </div>
-            )}
 
-            {tab === "Invoices" && (
-              <div className="page-content">
-                <div className="welcome-section">
-                  <div>
-                    <h1>Invoices</h1>
-                    <p>Create, send and track invoices in one place.</p>
-                  </div>
-                </div>
-                <div className="invoice-page-grid">
-                  <div className="panel invoice-list-panel">
-                    <div className="panel-header">
-                      <div>
-                        <h2>All invoices</h2>
-                        <p>{invoices.length} in your workspace</p>
+                    <div className="panel recent-panel">
+                      <div className="panel-header">
+                        <div>
+                          <h2>Recent invoices</h2>
+                          <p>Your latest billing activity</p>
+                        </div>
+                        <button className="text-button" onClick={() => go("Invoices")}>
+                          View all <ArrowRight size={14} />
+                        </button>
+                      </div>
+
+                      <div className="recent-list">
+                        {recentInvoices.length === 0 ? (
+                          <div className="empty-state">
+                            <FileText size={28} />
+                            <p>No invoices yet. Create your first one.</p>
+                          </div>
+                        ) : (
+                          recentInvoices.map((invoice) => {
+                            const status = getStatus(invoice);
+                            return (
+                              <div className="recent-invoice" key={invoice.paypalInvoiceId}>
+                                <div className={`recent-status ${statusClass(status)}`}>
+                                  {status === "PAID" ? (
+                                    <CheckCircle2 size={16} />
+                                  ) : status === "OVERDUE" ? (
+                                    <CircleAlert size={16} />
+                                  ) : (
+                                    <FileText size={16} />
+                                  )}
+                                </div>
+                                <div className="recent-details">
+                                  <strong>{invoice.invoiceNumber}</strong>
+                                  <span>{invoice.clientName}</span>
+                                </div>
+                                <div className="recent-amount">
+                                  <strong>{money(invoice.amount, invoice.currency)}</strong>
+                                  <span className={`status-badge ${statusClass(status)}`}>{status}</span>
+                                </div>
+                              </div>
+                            );
+                          })
+                        )}
                       </div>
                     </div>
-                    <InvoiceTable invoices={invoices} />
-                  </div>
-                  <div className="panel new-invoice-panel">
-                    <div className="panel-header">
-                      <div>
-                        <h2>Create invoice</h2>
-                        <p>Describe the job and let AI draft it, then review before sending.</p>
+
+                    <div className="panel quick-actions-panel">
+                      <div className="panel-header">
+                        <div>
+                          <h2>Quick actions</h2>
+                          <p>Common tasks</p>
+                        </div>
+                      </div>
+                      <div className="quick-actions">
+                        <button className="quick-action primary-action" onClick={() => go("Invoices")}>
+                          <Plus size={16} />
+                          New invoice
+                        </button>
+                        <button className="quick-action" onClick={() => go("Invoices")}>
+                          <Sparkles size={16} />
+                          Draft with AI
+                        </button>
+                        <button className="quick-action" onClick={() => go("Overdue")}>
+                          <Bell size={16} />
+                          Send reminders
+                        </button>
+                        <button className="quick-action" onClick={() => go("Forecast")}>
+                          <ChartNoAxesCombined size={16} />
+                          View forecast
+                        </button>
                       </div>
                     </div>
-                    <NewInvoice onCreated={reload} />
-                  </div>
+                  </section>
                 </div>
-              </div>
-            )}
+              )}
 
-            {tab === "Overdue" && (
-              <div className="page-content">
-                <div className="welcome-section">
-                  <div>
-                    <h1>Overdue invoices</h1>
-                    <p>Follow up on unpaid invoices and get paid sooner.</p>
-                  </div>
-                </div>
-                <div className="overdue-page">
-                  <Overdue items={overdue} onChanged={reload} />
-                </div>
-              </div>
-            )}
-
-            {tab === "Forecast" && (
-              <div className="page-content">
-                <div className="welcome-section">
-                  <div>
-                    <h1>Cash flow forecast</h1>
-                    <p>See what is coming in and which invoices need attention.</p>
-                  </div>
-                </div>
-                <Forecast forecast={forecast} />
-              </div>
-            )}
-
-            {tab === "Settings" && (
-              <div className="page-content">
-                <div className="welcome-section">
-                  <div>
-                    <h1>Settings</h1>
-                    <p>Manage your profile and workspace.</p>
-                  </div>
-                </div>
-
-                <div className="panel settings-panel">
-                  <div className="settings-profile">
-                    <div className="avatar large">{initial}</div>
+              {tab === "Invoices" && (
+                <div className="page-content">
+                  <div className="welcome-section">
                     <div>
-                      <h2>{profile.name || "Your name"}</h2>
-                      <p>@{profile.username || "username"}</p>
+                      <h1>Invoices</h1>
+                      <p>Create, send and track invoices in one place.</p>
                     </div>
                   </div>
-
-                  <div className="settings-fields">
-                    <label>
-                      Name
-                      <input
-                        value={profile.name}
-                        onChange={(e) => updateProfile("name", e.target.value)}
-                        maxLength={40}
-                      />
-                    </label>
-                    <label>
-                      Username
-                      <input
-                        value={profile.username}
-                        onChange={(e) => updateProfile("username", e.target.value)}
-                        maxLength={30}
-                      />
-                    </label>
-                  </div>
-
-                  <div className="settings-item">
-                    <div>
-                      <strong>Payment provider</strong>
-                      <p>PayPal sandbox</p>
+                  <div className="invoice-page-grid">
+                    <div className="panel invoice-list-panel">
+                      <div className="panel-header">
+                        <div>
+                          <h2>All invoices</h2>
+                          <p>{invoices.length} in your workspace</p>
+                        </div>
+                      </div>
+                      <InvoiceTable invoices={invoices} />
                     </div>
-                    <span className="settings-connected">
-                      <span className="live-dot" />
-                      Connected
-                    </span>
-                  </div>
-
-                  <div className="settings-item">
-                    <div>
-                      <strong>AI provider</strong>
-                      <p>Google Gemini</p>
-                    </div>
-                    <span className="settings-connected">
-                      <Sparkles size={14} />
-                      Enabled
-                    </span>
-                  </div>
-
-                  <div className="settings-item">
-                    <div>
-                      <strong>Data refresh</strong>
-                      <p>The dashboard updates automatically every 10 seconds.</p>
+                    <div className="panel new-invoice-panel">
+                      <div className="panel-header">
+                        <div>
+                          <h2>Create invoice</h2>
+                          <p>Describe the job and let AI draft it, then review before sending.</p>
+                        </div>
+                      </div>
+                      <NewInvoice onCreated={reload} />
                     </div>
                   </div>
                 </div>
-              </div>
-            )}
-          </>
-        )}
-      </main>
-    </div>
+              )}
+
+              {tab === "Overdue" && (
+                <div className="page-content">
+                  <div className="welcome-section">
+                    <div>
+                      <h1>Overdue invoices</h1>
+                      <p>Follow up on unpaid invoices and get paid sooner.</p>
+                    </div>
+                  </div>
+                  <div className="overdue-page">
+                    <Overdue items={overdue} onChanged={reload} />
+                  </div>
+                </div>
+              )}
+
+              {tab === "Forecast" && (
+                <div className="page-content">
+                  <div className="welcome-section">
+                    <div>
+                      <h1>Cash flow forecast</h1>
+                      <p>See what is coming in and which invoices need attention.</p>
+                    </div>
+                  </div>
+                  <Forecast forecast={forecast} />
+                </div>
+              )}
+
+              {tab === "Settings" && (
+                <div className="page-content">
+                  <div className="welcome-section">
+                    <div>
+                      <h1>Settings</h1>
+                      <p>Manage your profile and workspace.</p>
+                    </div>
+                  </div>
+
+                  <div className="panel settings-panel">
+                    <div className="settings-profile">
+                      <div className="avatar large">{initial}</div>
+                      <div>
+                        <h2>{profile.name || "Your name"}</h2>
+                        <p>@{profile.username || "username"}</p>
+                      </div>
+                    </div>
+
+                    <div className="settings-fields">
+                      <label>
+                        Name
+                        <input
+                          value={profile.name}
+                          onChange={(e) => updateProfile("name", e.target.value)}
+                          maxLength={40}
+                        />
+                      </label>
+                      <label>
+                        Username
+                        <input
+                          value={profile.username}
+                          onChange={(e) => updateProfile("username", e.target.value)}
+                          maxLength={30}
+                        />
+                      </label>
+                    </div>
+
+                    <div className="settings-item">
+                      <div>
+                        <strong>Payment provider</strong>
+                        <p>PayPal sandbox</p>
+                      </div>
+                      <span className="settings-connected">
+                        <span className="live-dot" />
+                        Connected
+                      </span>
+                    </div>
+
+                    <div className="settings-item">
+                      <div>
+                        <strong>AI provider</strong>
+                        <p>Google Gemini</p>
+                      </div>
+                      <span className="settings-connected">
+                        <Sparkles size={14} />
+                        Enabled
+                      </span>
+                    </div>
+                    <div className="settings-item">
+                      <div>
+                        <strong>Data refresh</strong>
+                        <p>The dashboard updates automatically every 10 seconds.</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </>
+          )}
+        </main>
+      </div>
+    </>
   );
 }

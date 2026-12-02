@@ -1,0 +1,140 @@
+/* Landing page (uses the colour variables from App.css) */
+
+html { scroll-behavior: smooth; }
+.landing section[id] { scroll-margin-top: 72px; }
+.landing a.hero-btn { text-decoration: none; }
+.landing .hero .hero-main { padding-top: 72px; } /* clears the fixed navbar */
+
+/* ---------- navbar ---------- */
+.lnav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 50;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  background: rgba(14, 22, 47, 0.7);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+@media (min-width: 1024px) { .lnav { padding: 0 64px; } }
+
+.lnav-brand { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-size: 18px; font-weight: 600; }
+.lnav-brand img { width: 30px; height: 30px; border-radius: 8px; object-fit: cover; }
+
+.lnav-links { display: none; align-items: center; gap: 28px; }
+@media (min-width: 768px) { .lnav-links { display: flex; } }
+.lnav-links a { color: rgba(248, 250, 255, 0.8); text-decoration: none; font-size: 14px; font-weight: 500; transition: color 0.2s ease; }
+.lnav-links a:hover { color: var(--sky); }
+
+.lnav-actions { display: flex; align-items: center; gap: 10px; }
+.lnav-login { padding: 9px 16px; border: none; border-radius: 8px; background: transparent; color: var(--text); font-size: 14px; font-weight: 500; }
+.lnav-login:hover { color: var(--sky); }
+.lnav-cta { padding: 9px 18px; border: none; border-radius: 8px; background: var(--primary); color: var(--text); font-size: 14px; font-weight: 600; }
+.lnav-cta:hover { background: var(--primary-dark); }
+
+/* ---------- sections ---------- */
+.lsection { position: relative; max-width: 1200px; margin: 0 auto; padding: 110px 24px; }
+.lsection-head { text-align: center; max-width: 680px; margin: 0 auto 56px; }
+.eyebrow {
+  display: inline-block;
+  padding: 5px 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--primary-light);
+  color: var(--sky);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.lsection-head h2 { margin: 16px 0 12px; font-size: clamp(2rem, 4.5vw, 3rem); line-height: 1.15; font-weight: 500; letter-spacing: -0.02em; }
+.lsection-head p { margin: 0; color: var(--muted); font-size: 17px; line-height: 1.65; }
+
+/* ---------- about ---------- */
+.about-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.about-item { padding: 26px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface-glass); }
+.about-item .ico { width: 44px; height: 44px; display: grid; place-items: center; margin-bottom: 16px; border-radius: 10px; background: var(--primary-light); color: var(--sky); }
+.about-item h3 { margin: 0 0 8px; font-size: 17px; font-weight: 600; }
+.about-item p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.65; }
+
+/* ---------- 3D feature cards ---------- */
+.features-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.feature-wrap { perspective: 900px; }
+
+.tilt {
+  position: relative;
+  height: 100%;
+  padding: 30px 28px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface-glass);
+  transform-style: preserve-3d;
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.15s ease-out, border-color 0.2s ease, box-shadow 0.2s ease;
+  will-change: transform;
+}
+.tilt:hover {
+  border-color: var(--sky);
+  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.35), 0 0 30px rgba(78, 180, 231, 0.12);
+}
+.tilt-glare {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), rgba(78, 180, 231, 0.2), transparent 60%);
+  transition: opacity 0.3s ease;
+}
+.tilt:hover .tilt-glare { opacity: 1; }
+
+/* layers sit at different depths, so they shift against each other as the card tilts */
+.tilt-icon { width: 56px; height: 56px; display: grid; place-items: center; margin-bottom: 20px; border-radius: 14px; background: var(--primary); color: var(--text); box-shadow: 0 10px 24px rgba(81, 118, 228, 0.4); transform: translateZ(55px); }
+.tilt h3 { margin: 0 0 8px; font-size: 22px; font-weight: 600; transform: translateZ(35px); }
+.tilt p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.6; transform: translateZ(20px); }
+.tilt ul { list-style: none; margin: 22px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; transform: translateZ(25px); }
+.tilt li { position: relative; padding-left: 22px; font-size: 14px; line-height: 1.5; }
+.tilt li::before { content: ""; position: absolute; left: 0; top: 7px; width: 8px; height: 8px; border-radius: 50%; background: var(--sky); box-shadow: 0 0 8px var(--sky); }
+
+/* ---------- reviews ---------- */
+.reviews-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.review-card { margin: 0; padding: 26px; display: flex; flex-direction: column; gap: 16px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface-glass); }
+.stars { display: flex; gap: 3px; }
+.stars svg { color: var(--sky); fill: var(--sky); }
+.review-card blockquote { margin: 0; flex: 1; font-size: 15px; line-height: 1.7; }
+.review-card figcaption { display: flex; align-items: center; gap: 12px; }
+.review-card figcaption span:last-child { display: flex; flex-direction: column; }
+.review-card strong { font-size: 14px; }
+.review-card small { color: var(--muted); font-size: 12px; }
+.review-avatar { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%; background: var(--primary); color: var(--text); font-weight: 600; }
+
+/* ---------- CTA ---------- */
+.cta-card {
+  position: relative;
+  overflow: hidden;
+  padding: 72px 24px;
+  text-align: center;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background:
+    radial-gradient(70% 90% at 50% 120%, rgba(78, 180, 231, 0.35), transparent 70%),
+    radial-gradient(50% 60% at 85% 0%, rgba(81, 118, 228, 0.3), transparent 70%),
+    var(--surface);
+}
+.cta-card h2 { margin: 0 0 12px; font-size: clamp(1.9rem, 4vw, 2.75rem); font-weight: 500; letter-spacing: -0.02em; }
+.cta-card p { margin: 0; color: rgba(248, 250, 255, 0.8); font-size: 17px; }
+.cta-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-top: 32px; }
+
+/* ---------- footer ---------- */
+.lfooter { max-width: 1200px; margin: 0 auto; padding: 32px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; border-top: 1px solid var(--border); color: var(--muted); font-size: 13px; }
+.lfooter a { margin-left: 20px; color: var(--muted); text-decoration: none; }
+.lfooter a:hover { color: var(--sky); }
+
+/* ---------- responsive ---------- */
+@media (max-width: 900px) {
+  .lsection { padding: 72px 20px; }
+  .about-grid, .features-grid, .reviews-grid { grid-template-columns: 1fr; }
+}
