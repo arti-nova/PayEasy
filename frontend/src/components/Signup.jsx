@@ -15,8 +15,10 @@ export default function Signup({ onSuccess, onSwitch, onBack }) {
   }, []);
 
   const set = (field) => (e) => setForm({ ...form, [field]: e.target.value });
-  const social = (provider) =>
-  setError(`${provider} sign-in isn't available yet. Please use email and password.`);
+const social = (provider) => {
+  const api = import.meta.env.VITE_API_URL ?? "http://localhost:5000";
+  window.location.href = `${api}/api/auth/${provider.toLowerCase()}`;
+};
   const submit = async (e) => {
     e.preventDefault();
     setError("");

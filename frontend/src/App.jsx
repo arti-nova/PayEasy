@@ -18,8 +18,7 @@ import {
 import logo from "./assets/logo.gif";
 import { api } from "./api";
 import { money } from "./format";
-import { getSession, logout } from "./auth";
-import ScrollLogo3D from "./components/ScrollLogo3D";
+import { getSession, fetchSession, logout } from "./auth";
 import Landing from "./components/Landing";
 import Login from "./components/Login";
 import Signup from "./components/Signup";
@@ -62,6 +61,7 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [menuOpen, setMenuOpen] = useState(false);
   const [profile, setProfile] = useState(loadProfile);
+  const [checking, setChecking] = useState(!getSession()); // true only if we have no local session yet
 
   const reload = useCallback(async () => {
     try {
@@ -88,7 +88,15 @@ export default function App() {
     const timer = setInterval(reload, 10000);
     return () => clearInterval(timer);
   }, [reload, user]);
-
+  // On first load, check whether Google/GitHub login left a session cookie
+useEffect(() => {
+  if (user) return;
+  fetchSession().then((account) => {
+    if (account) handleAuth(account);
+    setChecking(false);
+  });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+}, []);
   const updateProfile = (field, value) => {
     const clean = field === "username" ? value.replace(/[^a-zA-Z0-9_.-]/g, "").toLowerCase() : value;
     const next = { ...profile, [field]: clean };
@@ -162,6 +170,16 @@ export default function App() {
   // ---------- Logged out: landing page, login, signup ----------
   // All hooks are above this line.
   if (!user) {
+  if (checking) {
+    return (
+      <div className="loading-state">
+        <div className="loader" />
+        <p>Loading</p>
+      </div>
+    );
+  }
+
+  if (!user) {
     if (view === "login") {
       return (
         <Login
@@ -182,6 +200,7 @@ export default function App() {
     }
     return <Landing onLogin={() => setView("login")} onSignup={() => setView("signup")} />;
   }
+}
 
   // ---------- Logged in: the dashboard ----------
   return (

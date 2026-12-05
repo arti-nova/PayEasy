@@ -1,11 +1,7 @@
-// DEMO AUTH: accounts live only in this browser's localStorage.
-// It is fine for showing the landing -> signup/login -> dashboard flow,
-// but it is NOT real security. Before real users sign up, replace the three
-// functions below (signup, login, logout) with calls to your backend
-// (for example api.post("/api/auth/login", ...)). Nothing else has to change.
-
 const USERS_KEY = "payeasy_users";
 const SESSION_KEY = "payeasy_session";
+
+const API = import.meta.env.VITE_API_URL ?? "http://localhost:5000";
 
 function read(key, fallback) {
   try {
@@ -42,6 +38,23 @@ export function getSession() {
   return read(SESSION_KEY, null);
 }
 
+export async function fetchSession() {
+  try {
+    const res = await fetch(`${API}/api/auth/me`, { credentials: "include" });
+    if (!res.ok) return null;
+    const u = await res.json();
+    const session = {
+      name: u.name || u.email || "User",
+      email: u.email || "",
+      username: (u.email || u.name || "user").split("@")[0],
+    };
+    write(SESSION_KEY, session);
+    return session;
+  } catch {
+    return null;
+  }
+}
+
 export async function signup({ name, email, password }) {
   const key = email.trim().toLowerCase();
   const users = read(USERS_KEY, []);
@@ -73,10 +86,15 @@ export async function login({ email, password }) {
   return startSession(user);
 }
 
-export function logout() {
+export async function logout() {
   try {
     localStorage.removeItem(SESSION_KEY);
   } catch {
-    /* storage unavailable, nothing to clear */
+    /* storage unavailable */
+  }
+  try {
+    await fetch(`${API}/api/auth/logout`, { method: "POST", credentials: "include" });
+  } catch {
+    /* backend unreachable, local session already cleared */
   }
 }
