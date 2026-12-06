@@ -1,7 +1,7 @@
 const USERS_KEY = "payeasy_users";
 const SESSION_KEY = "payeasy_session";
 
-const API = import.meta.env.VITE_API_URL ?? "http://localhost:5000";
+const API = import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? "http://localhost:5000" : "");
 
 function read(key, fallback) {
   try {
