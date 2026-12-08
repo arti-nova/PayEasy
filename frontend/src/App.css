@@ -36,6 +36,9 @@
   --blue-bg: rgba(55, 103, 188, 0.2);
 
   --shadow: none;
+
+  /* motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* ---------- 2. BASE ---------- */
@@ -723,4 +726,233 @@ textarea { resize: vertical; }
 @media (max-width: 900px) {
   .logout-btn span { display: none; }
   .logout-btn { padding: 8px; }
+}
+/* =====================================================================
+   DASHBOARD = SAME LOOK AS THE LANDING PAGE
+   ===================================================================== */
+
+/* 1. Same blue glow behind the page as the hero and login pages */
+.app-shell { position: relative; }
+.app-shell::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(55% 45% at 50% 110%, rgba(78, 180, 231, 0.28), transparent 70%),
+    radial-gradient(40% 40% at 85% 5%, rgba(81, 118, 228, 0.22), transparent 70%),
+    radial-gradient(35% 35% at 8% 35%, rgba(44, 155, 213, 0.12), transparent 70%);
+}
+
+/* 2. Navbar identical to the landing navbar */
+.top-bar { background: rgba(14, 22, 47, 0.7); backdrop-filter: blur(12px); }
+.top-brand { gap: 10px; font-size: 18px; font-weight: 600; }
+.top-brand img { width: 30px; height: 30px; border-radius: 8px; object-fit: cover; }
+.top-link { color: rgba(248, 250, 255, 0.8); }
+.top-link:hover, .top-link.active { background: transparent; color: var(--sky); }
+
+@media (min-width: 901px)  { .top-bar { padding: 0 24px; } }
+@media (min-width: 1024px) { .top-bar { padding: 0 64px; } }
+
+/* 3. Same content width and side spacing as the landing sections */
+@media (min-width: 1051px) {
+  .page-content { max-width: 1280px; padding: 40px 64px 64px; }
+}
+
+/* 4. Same typography: lighter weight, tighter letter spacing */
+.welcome-section h1 { font-size: clamp(1.6rem, 2.6vw, 2.25rem); font-weight: 500; letter-spacing: -0.02em; }
+.welcome-section p { font-size: 15px; }
+.panel-header h2 { font-size: 17px; font-weight: 600; }
+.stat-card h2 { font-size: 28px; font-weight: 500; letter-spacing: -0.02em; }
+
+/* Optional small label above each page title, same as the landing "eyebrow" pill.
+   Add  <span className="eyebrow">Dashboard</span>  above the <h1> to use it. */
+.welcome-section .eyebrow { display: block; width: fit-content; margin-bottom: 12px; }
+
+/* 5. Same rounded glass cards, with the sky-blue glow on hover */
+.panel, .stat-card, .card, .overdue-card {
+  border-radius: 14px;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+}
+.panel:hover, .stat-card:hover, .overdue-card:hover {
+  border-color: var(--sky);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35), 0 0 30px rgba(78, 180, 231, 0.12);
+}
+.stat-card:hover { transform: translateY(-3px); }
+
+.stat-icon, .overdue-icon { border-radius: 10px; }
+.table-wrap { border-radius: 10px; }
+.preview, .ai-input-section, .followup-editor, .forecast-ai-insight, .forecast-total { border-radius: 10px; }
+
+/* 6. Same 8px button and input corners */
+.primary-button,
+.quick-action,
+.card button:not(.quick-action),
+.stack button,
+.new-invoice-panel button,
+.forecast-ai-button { border-radius: 8px; }
+textarea, input, select { border-radius: 8px; }
+
+/* (the old "rise-in" block lived here; it is replaced by the MOTION section at the bottom of this file) */
+
+/* =====================================================================
+   DASHBOARD NAVBAR = LANDING NAVBAR
+   ===================================================================== */
+
+/* Text-only links with the same spacing as the landing navbar (icons hidden) */
+.top-nav { gap: 28px; }
+.top-link {
+  padding: 8px 0;
+  gap: 6px;
+  border-radius: 0;
+  background: transparent;
+  color: rgba(248, 250, 255, 0.8);
+  font-size: 14px;
+  font-weight: 500;
+}
+.top-link svg { display: none; }
+.top-link:hover { background: transparent; color: var(--sky); }
+.top-link.active { background: transparent; color: var(--sky); }
+.top-link.active::after { left: 0; right: 0; bottom: -14px; }
+
+/* Right side: profile looks like the landing "Log in", Log out looks like "Sign up" */
+.top-right { gap: 10px; }
+.top-user { padding: 9px 12px; border-radius: 8px; color: var(--text); font-size: 14px; font-weight: 500; }
+.top-user .avatar { width: 28px; height: 28px; font-size: 13px; }
+.top-user:hover { color: var(--sky); }
+
+.logout-btn {
+  padding: 9px 18px;
+  border: none;
+  border-radius: 8px;
+  background: var(--primary);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+}
+.logout-btn:hover { background: var(--primary-dark); color: var(--text); border-color: transparent; }
+.logout-btn svg { display: none; }
+
+/* Small screens: dropdown menu keeps its roomy rows, Log out shows just its icon */
+@media (max-width: 900px) {
+  .top-nav { gap: 2px; }
+  .top-link { padding: 12px 14px; }
+  .top-link.active::after { display: none; }
+  .logout-btn { padding: 9px 12px; }
+  .logout-btn svg { display: inline; }
+}
+/* no underline, active page is blue */
+.top-link.active::after { content: none; display: none; }
+.top-link.active { background: transparent; color: var(--sky); }
+
+/* =====================================================================
+   MOTION: one orchestrated entrance, like the reference video
+   ---------------------------------------------------------------------
+   Order of the sequence (the JSX sets --i on each block, --n on nav links):
+     1. navbar drops in, links fade in one by one
+     2. page title rises (soft blur to sharp)
+     3. stat cards rise one after another, icons pop, numbers count up
+     4. panels rise, progress bars draw from the left
+     5. recent invoices slide in from the right
+   Everything waits (paused) while .is-booting is on, so it starts as the
+   preloader begins to leave.
+   ===================================================================== */
+
+.is-booting * { animation-play-state: paused !important; }
+
+@keyframes reveal-up {
+  from { opacity: 0; transform: translateY(28px) scale(0.985); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes reveal-blur {
+  from { opacity: 0; transform: translateY(18px); filter: blur(8px); }
+  to   { opacity: 1; transform: none; filter: blur(0); }
+}
+@keyframes drop-in {
+  from { opacity: 0; transform: translateY(-100%); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes slide-in-right {
+  from { opacity: 0; transform: translateX(24px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes pop {
+  from { opacity: 0; transform: scale(0.4); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes grow-x { from { width: 0; } }
+@keyframes row-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* 1. Navbar */
+.top-bar { animation: drop-in 0.7s var(--ease-out) backwards; }
+.top-link {
+  animation: fade-in 0.5s ease backwards;
+  animation-delay: calc(0.3s + var(--n, 0) * 70ms);
+}
+.top-right { animation: fade-in 0.6s ease 0.5s backwards; }
+
+/* 2. Page title */
+.welcome-section { animation: reveal-blur 0.8s var(--ease-out) 0.1s backwards; }
+
+/* 3 + 4. Cards and panels (the "backwards" fill keeps the hover lift working afterwards) */
+.stat-card,
+.dashboard-grid > .panel,
+.invoice-page-grid > .panel,
+.forecast-layout > *,
+.settings-panel,
+.overdue-page {
+  animation: reveal-up 0.85s var(--ease-out) backwards;
+  animation-delay: calc(var(--i, 0) * 90ms + 200ms);
+}
+/* pages whose blocks have no --i in the JSX get a simple second-block delay */
+.invoice-page-grid > :nth-child(2) { --i: 1; }
+.forecast-layout > :nth-child(2) { --i: 1; }
+.forecast-layout > :nth-child(3) { --i: 2; }
+
+/* stat icons pop in a moment after their card */
+.stat-icon { animation: pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) backwards; animation-delay: calc(var(--i, 0) * 90ms + 450ms); }
+
+/* numbers must not jitter while they count */
+.stat-card h2,
+.flow-row > strong,
+.recent-amount strong,
+.forecast-total strong,
+.forecast-row > strong { font-variant-numeric: tabular-nums; }
+
+/* progress bars draw from the left */
+.flow-row { animation: fade-in 0.5s ease backwards; animation-delay: calc(var(--i, 0) * 90ms + 300ms); }
+.flow-fill,
+.forecast-progress div,
+.bar > div {
+  animation: grow-x 1.1s var(--ease-out) backwards;
+  animation-delay: calc(var(--i, 0) * 90ms + 450ms);
+}
+
+/* 5. Recent invoices slide in from the right */
+.recent-invoice { animation: slide-in-right 0.6s var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 90ms + 200ms); }
+
+/* Invoice table rows and overdue cards follow one after another */
+tbody tr { animation: row-in 0.5s var(--ease-out) backwards; animation-delay: 0.9s; }
+tbody tr:nth-child(1) { animation-delay: 0.45s; }
+tbody tr:nth-child(2) { animation-delay: 0.5s; }
+tbody tr:nth-child(3) { animation-delay: 0.55s; }
+tbody tr:nth-child(4) { animation-delay: 0.6s; }
+tbody tr:nth-child(5) { animation-delay: 0.65s; }
+tbody tr:nth-child(6) { animation-delay: 0.7s; }
+tbody tr:nth-child(7) { animation-delay: 0.75s; }
+tbody tr:nth-child(8) { animation-delay: 0.8s; }
+
+.overdue-list > * { animation: reveal-up 0.7s var(--ease-out) backwards; animation-delay: 0.35s; }
+.overdue-list > :nth-child(2) { animation-delay: 0.45s; }
+.overdue-list > :nth-child(3) { animation-delay: 0.55s; }
+.overdue-list > :nth-child(n+4) { animation-delay: 0.65s; }
+
+/* On phones the top bar drop would fight the dropdown menu, so just fade it */
+@media (max-width: 900px) {
+  .top-bar { animation: fade-in 0.5s ease backwards; }
 }

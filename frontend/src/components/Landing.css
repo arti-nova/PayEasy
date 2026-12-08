@@ -138,3 +138,5 @@ html { scroll-behavior: smooth; }
   .lsection { padding: 72px 20px; }
   .about-grid, .features-grid, .reviews-grid { grid-template-columns: 1fr; }
 }
+
+.lnav-links a.active { color: var(--sky); }

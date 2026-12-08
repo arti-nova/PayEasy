@@ -178,23 +178,24 @@
 .auth-social { margin-bottom: 20px; }
 .auth-social p { margin: 0 0 12px; text-align: center; font-size: 13px; font-weight: 500; color: var(--muted); }
 
-.auth-social-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-.auth-social-grid button {
+
+.auth-google {
+  width: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 11px 8px;
+  gap: 10px;
+  padding: 13px;
   background: var(--bg);
   border: 1px solid var(--border);
   border-radius: 8px;
   color: var(--text);
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 500;
   cursor: pointer;
   transition: border-color 0.15s ease, background 0.15s ease;
 }
-.auth-social-grid button:hover { border-color: var(--sky); }
+.auth-google:hover { border-color: var(--sky); }
 
 .auth-divider { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; color: var(--muted); font-size: 13px; }
 .auth-divider::before,

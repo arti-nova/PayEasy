@@ -1,5 +1,6 @@
+import { useEffect, useState } from "react";
 import { motion, MotionConfig } from "framer-motion";
-import { Sparkles, Wallet, ChartNoAxesCombined, Star } from "lucide-react";
+import { Sparkles, Wallet, ChartNoAxesCombined, Star, LogOut } from "lucide-react";
 import logo from "../assets/logo.gif";
 import Hero from "./Hero";
 import PinnedFeatures from "./PinnedFeatures";
@@ -12,6 +13,13 @@ const REVEAL = {
   viewport: { once: true, amount: 0.3 },
   transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] },
 };
+
+const NAV_LINKS = [
+  ["home", "Home"],
+  ["about", "About"],
+  ["features", "Features"],
+  ["reviews", "Reviews"],
+];
 
 const ABOUT = [
   {
@@ -51,7 +59,33 @@ const REVIEWS = [
   },
 ];
 
-export default function Landing({ onLogin, onSignup }) {
+// Logged out: pass onLogin and onSignup.
+// Logged in: also pass user ({ name, initial }), onOpenDashboard and onLogout.
+export default function Landing({ onLogin, onSignup, user, onOpenDashboard, onLogout }) {
+  // Highlights the navbar link of the section you are currently looking at
+  const [active, setActive] = useState("home");
+
+  useEffect(() => {
+    const sections = ["home", "about", "features", "reviews", "cta"]
+      .map((id) => document.getElementById(id))
+      .filter(Boolean);
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) setActive(entry.target.id);
+        });
+      },
+      { rootMargin: "-45% 0px -54% 0px" } // a thin line across the middle of the screen
+    );
+
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, []);
+
+  // Get Started / Create account buttons: sign up when logged out, open the dashboard when logged in
+  const primaryAction = user ? onOpenDashboard : onSignup;
+
   return (
     <MotionConfig reducedMotion="user">
       <div className="landing">
@@ -63,24 +97,40 @@ export default function Landing({ onLogin, onSignup }) {
           </a>
 
           <nav className="lnav-links">
-            <a href="#home">Home</a>
-            <a href="#about">About</a>
-            <a href="#features">Features</a>
-            <a href="#reviews">Reviews</a>
+            {NAV_LINKS.map(([id, label]) => (
+              <a key={id} href={`#${id}`} className={active === id ? "active" : ""}>
+                {label}
+              </a>
+            ))}
           </nav>
 
           <div className="lnav-actions">
-            <button className="lnav-login" onClick={onLogin}>
-              Log in
-            </button>
-            <button className="lnav-cta" onClick={onSignup}>
-              Sign up
-            </button>
+            {user ? (
+              <>
+                <button className="top-user" onClick={onOpenDashboard} aria-label="Open dashboard">
+                  <span className="avatar">{user.initial}</span>
+                  <span>{user.name}</span>
+                </button>
+                <button className="logout-btn" onClick={onLogout} aria-label="Log out">
+                  <LogOut size={16} />
+                  <span>Log out</span>
+                </button>
+              </>
+            ) : (
+              <>
+                <button className="lnav-login" onClick={onLogin}>
+                  Log in
+                </button>
+                <button className="lnav-cta" onClick={onSignup}>
+                  Sign up
+                </button>
+              </>
+            )}
           </div>
         </header>
 
         {/* 1. Hero */}
-        <Hero onGetStarted={onSignup} />
+        <Hero onGetStarted={primaryAction} />
 
         {/* 2. About */}
         <section className="lsection" id="about">
@@ -157,14 +207,26 @@ export default function Landing({ onLogin, onSignup }) {
         <section className="lsection" id="cta">
           <motion.div className="cta-card" {...REVEAL}>
             <h2>Ready to get paid faster?</h2>
-            <p>Create your account and send your first invoice in minutes.</p>
+            <p>
+              {user
+                ? "Pick up where you left off in your dashboard."
+                : "Create your account and send your first invoice in minutes."}
+            </p>
             <div className="cta-actions">
-              <button className="hero-btn hero-btn-primary" onClick={onSignup}>
-                Create account
-              </button>
-              <button className="hero-btn hero-btn-secondary" onClick={onLogin}>
-                Log in
-              </button>
+              {user ? (
+                <button className="hero-btn hero-btn-primary" onClick={onOpenDashboard}>
+                  Open dashboard
+                </button>
+              ) : (
+                <>
+                  <button className="hero-btn hero-btn-primary" onClick={onSignup}>
+                    Create account
+                  </button>
+                  <button className="hero-btn hero-btn-secondary" onClick={onLogin}>
+                    Log in
+                  </button>
+                </>
+              )}
             </div>
           </motion.div>
         </section>
