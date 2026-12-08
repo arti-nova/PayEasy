@@ -33,6 +33,7 @@ const oauth = (provider, scope) => {
 };
 
 oauth("google", ["profile", "email"]);
+oauth("github", ["user:email"]);
 // oauth("gitlab", ["read_user"]);
 
 router.get("/me", async (req, res) => {
