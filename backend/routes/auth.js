@@ -5,19 +5,17 @@ const User = require("../models/User");
 
 const router = Router();
 
-// In production the frontend is served by this same server, so a relative "/" is enough.
-// Locally the frontend runs on Vite, so use CLIENT_URL or the default port.
-const CLIENT_URL =
-  process.env.NODE_ENV === "production"
-    ? ""
-    : process.env.CLIENT_URL || "http://localhost:5173";
+// Render sets RENDER=true. In production the frontend is served by this same
+// server, so a relative "/" works; locally, send users back to the Vite dev server.
+const IS_PROD = process.env.NODE_ENV === "production" || Boolean(process.env.RENDER);
+const CLIENT_URL = IS_PROD ? "" : process.env.CLIENT_URL || "http://localhost:5173";
 
 const issueCookie = (res, user) => {
   const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, { expiresIn: "7d" });
   res.cookie("token", token, {
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    secure: IS_PROD,
     maxAge: 7 * 24 * 60 * 60 * 1000,
   });
 };
