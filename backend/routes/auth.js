@@ -5,7 +5,8 @@ const User = require("../models/User");
 
 const router = Router();
 
-const CLIENT_URL = process.env.CLIENT_URL || "http://localhost:5173";
+const CLIENT_URL =
+  process.env.NODE_ENV === "production" ? "" : process.env.CLIENT_URL || "http://localhost:5173";
 
 const issueCookie = (res, user) => {
   const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, { expiresIn: "7d" });
