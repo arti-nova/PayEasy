@@ -5,8 +5,12 @@ const User = require("../models/User");
 
 const router = Router();
 
+// In production the frontend is served by this same server, so a relative "/" is enough.
+// Locally the frontend runs on Vite, so use CLIENT_URL or the default port.
 const CLIENT_URL =
-  process.env.NODE_ENV === "production" ? "" : process.env.CLIENT_URL || "http://localhost:5173";
+  process.env.NODE_ENV === "production"
+    ? ""
+    : process.env.CLIENT_URL || "http://localhost:5173";
 
 const issueCookie = (res, user) => {
   const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, { expiresIn: "7d" });
@@ -18,24 +22,22 @@ const issueCookie = (res, user) => {
   });
 };
 
-const oauth = (provider, scope) => {
-  router.get(`/${provider}`, passport.authenticate(provider, { scope, session: false }));
-  router.get(
-    `/${provider}/callback`,
-    passport.authenticate(provider, {
-      session: false,
-      failureRedirect: `${CLIENT_URL}/`,
-    }),
-    (req, res) => {
-      issueCookie(res, req.user);
-      res.redirect(`${CLIENT_URL}/`);
-    }
-  );
-};
+router.get(
+  "/google",
+  passport.authenticate("google", { scope: ["profile", "email"], session: false })
+);
 
-oauth("google", ["profile", "email"]);
-oauth("github", ["user:email"]);
-// oauth("gitlab", ["read_user"]);
+router.get(
+  "/google/callback",
+  passport.authenticate("google", {
+    session: false,
+    failureRedirect: `${CLIENT_URL}/`,
+  }),
+  (req, res) => {
+    issueCookie(res, req.user);
+    res.redirect(`${CLIENT_URL}/`);
+  }
+);
 
 router.get("/me", async (req, res) => {
   try {
