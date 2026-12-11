@@ -16,8 +16,10 @@ export default function Signup({ onSuccess, onSwitch, onBack }) {
 
   const set = (field) => (e) => setForm({ ...form, [field]: e.target.value });
 const social = (provider) => {
-  const api = import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? "http://localhost:5000" : "");
-  window.location.href = `${api}/api/auth/${provider.toLowerCase()}`;
+  const base = import.meta.env.DEV
+    ? import.meta.env.VITE_API_URL || "http://localhost:5000"
+    : "";
+  window.location.href = `${base}/api/auth/${provider.toLowerCase()}`;
 };
   const submit = async (e) => {
     e.preventDefault();
